@@ -1,0 +1,565 @@
+<input type=checkbox id=ts hidden><label for=ts class=ts-btn title='Toggle dark mode'>◐</label><style> :root{color-scheme:light dark;--bg:#fdfdfb;--fg:#1a1a1a;--muted:#555;--card:#f6f6f6;--line:#ccc;--accent:#153e75;--th:#eef2f7}.notes-wrap{background:var(--bg);color:var(--fg);min-height:100vh;padding:8px 0 60px}.notes-wrap h1{color:var(--fg)}.notes-wrap h2{color:var(--accent)}.notes-wrap a{color:var(--accent)}.notes-wrap code{background:var(--card);color:var(--fg)}.notes-wrap pre{background:var(--card);border:1px solid var(--line)}.notes-wrap table th{background:var(--th)}.notes-wrap table th,.notes-wrap table td{border:1px solid var(--line)}.notes-wrap em,.notes-wrap strong{color:var(--fg)}.notes-wrap blockquote{border-left:3px solid var(--line);color:var(--muted);padding-left:10px}#ts:checked ~ .notes-wrap{--bg:#121417;--fg:#e8e8e3;--muted:#a8a8a0;--card:#1d2024;--line:#3a3f46;--accent:#8ab4f8;--th:#23272e}.ts-btn{position:fixed;top:14px;right:14px;z-index:99;font-size:20px;background:var(--card);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}@media (prefers-color-scheme:dark){.notes-wrap{--bg:#121417;--fg:#e8e8e3;--muted:#a8a8a0;--card:#1d2024;--line:#3a3f46;--accent:#8ab4f8;--th:#23272e}#ts:checked ~ .notes-wrap{--bg:#fdfdfb;--fg:#1a1a1a;--muted:#555;--card:#f6f6f6;--line:#ccc;--accent:#153e75;--th:#eef2f7}}.wrap{font-family:Georgia,serif;max-width:820px;margin:0 auto;line-height:1.55;font-size:16px;padding:8px 14px 60px}</style>
+<div class="notes-wrap" style="font-family:Georgia,serif;max-width:820px;margin:0 auto;line-height:1.55;font-size:16px;padding-left:14px;padding-right:14px"><h1>Complete Agentic AI Course (10.5 hours) — Exam-Ready Study Notes</h1><p><strong>One-line overview:</strong> A full-stack walkthrough of modern agentic AI in the order taught: LangChain v1 (agents, models, tools, messages, structured output, middleware), LangGraph (state graphs, tools, memory, streaming, human-in-the-loop, MCP), classic RAG and vectorless RAG, deep agents, guardrails, LLM evaluation, and LLM gateways.</p><h2>Course roadmap: what is covered, in the course's own order</h2><p><strong>What it is:</strong> The course is a "oneshot" video covering every important topic that evolved in generative AI and agentic AI over roughly six months. It runs in five big blocks: (1) LangChain v1, (2) a complete LangGraph crash course for building agentic applications, (3) RAG — traditional, agentic and vectorless, (4) deep agents / deep research agents, and (5) AI security in the broadest sense: guardrails, LLM evaluation techniques, and LLM gateways.</p><p><strong>Why it matters:</strong> The instructor's framing is that this is interview preparation as much as tutorial. Each block is taught from basics to modular, production-shaped code so you can answer questions about it and re-implement it in your own company's use cases.</p><p><strong>How it works:</strong> Every block follows the same teaching pattern: concept on a whiteboard → minimal code in a notebook → refactor into classes/files → an "advanced" version with the real-world features (streaming, citations, thresholds, persistence, guardrails).</p><p><strong>Instructor tips:</strong> You will not finish this in a day — budget about a month. 90% of the use cases companies are actually working on are RAG. Python is a must; do not skip it. Libraries in LangChain move between packages often (e.g. <code>langchain_community.document_loaders</code> vs <code>langchain_core</code>), so expect deprecation warnings and check the current docs.</p><p><strong>Key terms</strong>
+- Agentic AI: systems where an LLM decides what to do next, possibly calling tools repeatedly.
+- Oneshot / crash course: a single long video covering a topic end to end.
+- Modular coding: splitting a pipeline into importable files and classes instead of one notebook.</p><p><strong>Quick recall</strong>
+- Five blocks: LangChain → LangGraph → RAG/vectorless RAG → deep agents → guardrails, evals, gateways.
+- The course always builds the simple version first, then the enhanced version.
+- RAG dominates real company use cases.</p><hr /><h2>Project setup with the UV package manager</h2><p><strong>What it is:</strong> UV is an extremely fast Python package and project manager written completely in Rust. It replaces pip, pip-tools, pipx, poetry, pyenv and virtualenv with one tool.</p><p><strong>Why it matters:</strong> Because it is written in Rust it is dramatically faster than pip/poetry/pdm at creating environments and installing packages, and it keeps a lock file and an exact record of every version you installed. That version record is what saves you when a library changes between LangChain releases.</p><p><strong>How it works:</strong>
+1. Install UV: on macOS/Linux run the install script from the terminal; on Windows open PowerShell and run the PowerShell command; or simply <code>pip install uv</code>.
+2. <code>uv init</code> initializes the folder as a project. It creates <code>pyproject.toml</code>, <code>.python-version</code>, <code>main.py</code> and <code>.gitignore</code>.
+3. <code>uv venv</code> creates a virtual environment (the demo gets Python 3.13.2).
+4. Activate it using the activation command UV prints (<code>venv\Scripts\activate</code> on Windows).
+5. Write a <code>requirements.txt</code> outside the venv folder with everything you need.
+6. <code>uv add -r requirements.txt</code> installs everything and records versions in <code>pyproject.toml</code>.
+7. For a single library use <code>uv add &lt;library&gt;</code> (e.g. <code>uv add ipykernel</code>).</p><pre><code class="language-bash">uv init
+uv venv
+# activate the environment
+uv add -r requirements.txt
+uv add ipykernel
+</code></pre><p><strong>Key code pattern:</strong><code>uv add -r requirements.txt</code> is the UV equivalent of <code>pip install -r requirements.txt</code>.</p><p><strong>Gotchas and tips:</strong>
+- Never put the venv folder itself into <code>requirements.txt</code>.
+- <code>pyproject.toml</code> is your version receipt. Keep an eye on it; functionality gets deprecated and moved between LangChain packages.
+- Prefer recent LangChain versions, but know your base versions.
+- <code>ipykernel</code> is required to run a Jupyter notebook against the environment.
+- Always create a virtual environment for every project.
+- Keys go in a <code>.env</code> file and are loaded with <code>load_dotenv()</code>. If you add a key after the kernel started, restart the kernel.</p><p><strong>Key terms</strong>
+- UV: Rust-written Python package/project manager.
+- venv: the isolated virtual environment.
+- <code>pyproject.toml</code>: project metadata plus pinned dependency versions.
+- <code>requirements.txt</code>: the list of libraries to install.
+- ipykernel: the kernel that connects Jupyter to the environment.</p><p><strong>Quick recall</strong>
+- <code>uv init</code> → <code>uv venv</code> → activate → <code>uv add -r requirements.txt</code>.
+- UV is 10–100x faster than pip.
+- Restart the kernel after changing environment variables.</p><hr /><h2>Agents in LangChain v1</h2><p><strong>What it is:</strong> An agent is an LLM that is allowed to make a decision about whether it can answer by itself or whether it must call an external tool, then uses the tool's result as context to produce the final answer.</p><p><strong>Why it matters:</strong> A plain LLM only maps input text to output text. It cannot know today's news because it has a training cutoff. The moment a question needs live or private information, the model needs a tool. That decision-making loop is the basic agent.</p><p><strong>How it works:</strong> The instructor draws it as: input → LLM (the decision maker) → optionally a tool → the tool returns context → LLM generates the output. The agent "autonomously" decides when to route to a tool.</p><pre><code class="language-python">from langchain.agents import create_agent
+agent = create_agent(
+    model=model,
+    tools=[get_weather],          # list of tools (can be empty)
+    system_prompt=&quot;You are a helpful assistant&quot;,
+)
+response = agent.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is the weather in New York?&quot;}]})
+response[&quot;messages&quot;][-1].content
+</code></pre><p><strong>Key code pattern:</strong><code>create_agent(model=..., tools=[...], system_prompt=...)</code> then <code>agent.invoke({"messages": [{"role": "user", "content": "..."}]})</code>.</p><p><strong>Gotchas and tips:</strong>
+- <code>verbose=True</code> is not supported in this version and throws an unexpected keyword argument.
+- The invoke input must be a dictionary with a <code>messages</code> key, otherwise you get "expected dictionary".
+- You can pass a plain string and the framework treats it as a human message, but the dict form is the documented one.
+- The tool's <strong>docstring</strong> is how the LLM knows what the tool does and which arguments it needs.
+- <code>agent.get_graph().draw_mermaid_png()</code> style visualization shows the Start → Model → End diagram, and it grows a Tools branch once you add tools.
+- LangChain version in the demo is 1.1.0.</p><p><strong>Key terms</strong>
+- Agent: LLM plus a decision loop, optionally with tools.
+- Tool call: the structured request the model emits to run a function.
+- Context: the tool output that is fed back to the model.
+- ReAct architecture: Reason + Act, the reason/act/observe loop behind agents.</p><p><strong>Quick recall</strong>
+- Agent = LLM + tools + a decision about when to use them.
+- Input shape: <code>{"messages": [{"role": "user", "content": ...}]}</code>.
+- The docstring is the model's only description of a tool.</p><hr /><h2>Model integration (OpenAI, Gemini, Groq)</h2><p><strong>What it is:</strong> LangChain gives you two ways to load a chat model: the provider-agnostic <code>init_chat_model</code>, or the provider-specific class such as <code>ChatOpenAI</code>, <code>ChatGoogleGenerativeAI</code>, and <code>ChatGroq</code>.</p><p><strong>Why it matters:</strong> You rarely want to be locked to one provider. <code>init_chat_model("provider:model-name")</code> lets you swap providers without changing the rest of your code.</p><p><strong>How it works:</strong> Load your API keys into environment variables, then either:</p><pre><code class="language-python">from langchain.chat_models import init_chat_model
+model = init_chat_model(&quot;gpt-4.1&quot;)
+model = init_chat_model(&quot;google_genai:gemini-2.5-flash-lite&quot;)
+model = init_chat_model(&quot;groq:qwen-...&quot;)
+# or provider-specific
+from langchain_openai import ChatOpenAI
+from langchain_groq import ChatGroq
+from langchain_google_genai import ChatGoogleGenerativeAI
+</code></pre><p><code>model.invoke("Hello how are you")</code> returns an <code>AIMessage</code>; <code>.content</code> gives the text.</p><p><strong>Gotchas and tips:</strong>
+- Model names must be exact: <code>gpt-4.1</code> not <code>gpt 4.1</code>.
+- The provider prefix in <code>init_chat_model</code> is what selects the SDK (<code>google_genai:</code>, <code>groq:</code>, <code>openai:</code>).
+- The same model object is what you later bind tools to or wrap in structured output.</p><p><strong>Key terms</strong>
+- <code>init_chat_model</code>: generic factory for chat models.
+- Provider SDK wrapper: <code>ChatOpenAI</code>, <code>ChatGroq</code>, <code>ChatGoogleGenerativeAI</code>.
+- <code>AIMessage</code>: the model's response object.</p><p><strong>Quick recall</strong>
+- Two ways to load a model: generic factory or provider class.
+- <code>response.content</code> is the text.</p><hr /><h2>Streaming and batch</h2><p><strong>What it is:</strong><code>invoke</code> waits for the entire answer. <code>stream</code> returns an iterator that yields chunks as they are generated. <code>batch</code> sends a list of independent requests in parallel.</p><p><strong>Why it matters:</strong> Streaming dramatically improves the user experience for long answers (chatbots almost always stream). Batch improves performance and reduces cost when you have many independent requests, and <code>max_concurrency</code> lets you cap parallelism.</p><p><strong>How it works:</strong></p><pre><code class="language-python">for chunk in model.stream(&quot;Write a 200 word paragraph about AI&quot;):
+    print(chunk.text, end=&quot;&quot;, flush=True)
+responses = model.batch([
+    &quot;Why do parrots have colorful feathers?&quot;,
+    &quot;How do airplanes fly?&quot;,
+    &quot;What is quantum computing?&quot;,
+], config={&quot;max_concurrency&quot;: 5})
+</code></pre><p><strong>Gotchas and tips:</strong><code>stream</code> returns a generator object, so you must iterate it. Use <code>end=</code> and <code>flush=True</code> to see tokens arrive live.</p><p><strong>Key terms</strong>
+- Streaming: progressive token delivery.
+- Batch: parallel independent requests.
+- <code>max_concurrency</code>: cap on parallel calls.</p><p><strong>Quick recall</strong>
+- <code>invoke</code> = wait, <code>stream</code> = chunks, <code>batch</code> = parallel list.
+- Streaming is the default choice for chatbots.</p><hr /><h2>Tools: creation, binding, and the execution loop</h2><p><strong>What it is:</strong> A tool is a function with a schema (name, description, arguments) that the model is allowed to call. In LangChain you create one by decorating a Python function with <code>@tool</code>.</p><p><strong>Why it matters:</strong> Tools are how an agent reaches the outside world: web search, APIs, databases, math, code execution.</p><p><strong>How it works:</strong></p><pre><code class="language-python">from langchain.tools import tool
+@tool
+def get_weather(location: str) -&gt; str:
+    &quot;&quot;&quot;Get the weather at a location.&quot;&quot;&quot;
+    return f&quot;It's sunny in {location}&quot;
+model_with_tools = model.bind_tools([get_weather])
+response = model_with_tools.invoke(&quot;What's the weather like in Boston?&quot;)
+response.tool_calls   # name + args the model decided to call
+</code></pre><p>The <strong>tool execution loop</strong> is the manual version of what an agent does for you:</p><pre><code class="language-python">messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What's the weather in Boston?&quot;}]
+ai_msg = model_with_tools.invoke(messages)
+messages.append(ai_msg)
+for tool_call in ai_msg.tool_calls:
+    tool_result = get_weather.invoke(tool_call)
+    messages.append(tool_result)
+final = model_with_tools.invoke(messages)
+</code></pre><p><strong>Gotchas and tips:</strong>
+- The docstring is not decoration: it is the schema description the LLM reads.
+- <code>bind_tools</code> tells the model which tools exist; it does not execute them. Execution is your job (or <code>ToolNode</code>'s in LangGraph).
+- Return values become <code>ToolMessage</code>s.</p><p><strong>Key terms</strong>
+- Tool schema: name, description, argument definitions.
+- <code>bind_tools</code>: attach tool definitions to a model.
+- <code>tool_calls</code>: the model's structured request(s).
+- Tool execution loop: invoke model → run tools → append results → invoke model again.</p><p><strong>Quick recall</strong>
+- <code>@tool</code> + docstring = a tool.
+- Binding ≠ executing.
+- The loop: AI message with tool calls → tool messages → final AI message.</p><hr /><h2>Messages: the four types and prompt styles</h2><p><strong>What it is:</strong> Messages are the fundamental unit of context in LangChain. Each message has a <strong>role</strong>, <strong>content</strong>, and <strong>metadata</strong>.</p><p><strong>Why it matters:</strong> Every conversation, tool call, and instruction is expressed as a message. Understanding the four roles is prerequisite to memory, agents, and evaluation.</p><p><strong>How it works:</strong>
+- <strong>System message</strong> — instruction to the model about how to behave.
+- <strong>Human message</strong> — user input.
+- <strong>AI message</strong> — model output, including tool calls.
+- <strong>Tool message</strong> — the result of a tool call.</p><p>Two prompt styles:
+- <strong>Text prompt</strong>: pass a bare string when you have a single standalone request and no history.
+- <strong>Message prompt</strong>: pass a list of message objects when you need conversation history or instructions.</p><pre><code class="language-python">from langchain.messages import SystemMessage, HumanMessage, AIMessage
+messages = [
+    SystemMessage(&quot;You are a poetry expert&quot;),
+    HumanMessage(&quot;Write a poem on artificial intelligence&quot;),
+]
+model.invoke(messages)
+</code></pre><p>Metadata is for tracing and identity, e.g. <code>HumanMessage(content="hello", name="Alice", id="msg-123")</code>. <code>response.usage_metadata</code> gives input tokens, output tokens and total tokens.</p><p><strong>Gotchas and tips:</strong> A more detailed system message produces a much more specific answer. The instructor compares "you are a helpful coding assistant" (generic answer) with "you are a senior Python developer with expertise in web frameworks; always provide code examples and explain your reasoning" (Flask-specific answer with steps and code). You can also construct an <code>AIMessage</code> manually and put it into the history.</p><p><strong>Key terms</strong>
+- Role / content / metadata.
+- System, Human, AI, Tool messages.
+- Text prompt vs message prompt.
+- <code>usage_metadata</code>.</p><p><strong>Quick recall</strong>
+- Four roles: system, human, AI, tool.
+- Text prompt = no history; message prompt = history + instructions.
+- A richer system prompt gives a richer answer.</p><hr /><h2>Structured output: Pydantic, TypedDict, dataclasses</h2><p><strong>What it is:</strong> Forcing the model to respond in a shape that matches a schema you define, so the output can be parsed and used programmatically.</p><p><strong>Why it matters:</strong> Free text is hard to consume downstream. Structured output gives you validated fields you can feed into a database, UI, or another model.</p><p><strong>How it works (Pydantic):</strong></p><pre><code class="language-python">from pydantic import BaseModel, Field
+class Movie(BaseModel):
+    title: str = Field(description=&quot;The title of the movie&quot;)
+    year: int = Field(description=&quot;The year the movie was released&quot;)
+    director: str = Field(description=&quot;The director of the movie&quot;)
+    rating: float = Field(description=&quot;The movie rating out of 10&quot;)
+model_with_structure = model.with_structured_output(Movie)
+model_with_structure.invoke(&quot;Provide details about the movie Inception&quot;)
+# Movie(title='Inception', year=2010, director='Christopher Nolan', rating=8.8)
+</code></pre><ul><li><code>include_raw=True</code> returns both the raw <code>AIMessage</code> and the parsed object.</li><li><strong>Nested structures</strong>: a <code>MovieDetails</code> model can contain <code>cast: list[Actor]</code>, <code>genres: list[str]</code>, <code>budget: float</code>.</li><li><strong>TypedDict</strong>: from <code>typing_extensions</code>, with <code>Annotated</code> for descriptions. It is a plain dictionary at runtime, so there is <strong>no runtime validation</strong>.</li><li><strong>Dataclass</strong>: <code>@dataclass class ContactInfo: name: str; email: str; phone: str</code>.</li></ul><p><strong>Using it with an agent:</strong><code>create_agent(..., response_format=ContactInfo)</code> makes the agent always return that schema in <code>result["structured_response"]</code>.</p><p><strong>Gotchas and tips:</strong>
+- Pydantic field descriptions are what the model uses to decide where to put values; write them well.
+- Pydantic enforces types at runtime (a string where an int is expected raises an error); TypedDict and dataclass do not.
+- <code>model.profile</code> shows model capabilities: max input/output tokens, image input, audio input, reasoning output, tool calling. (<code>model_with_structure.profile</code> fails because a runnable binding has no profile.)
+- With <code>create_agent</code>, <code>response_format</code> is where the schema goes.</p><p><strong>Key terms</strong>
+- <code>with_structured_output</code>: wrap a model with a schema.
+- Pydantic <code>BaseModel</code>, <code>Field</code>.
+- TypedDict + <code>Annotated</code>: lightweight schema without validation.
+- <code>response_format</code>: schema for an agent's final answer.
+- <code>include_raw</code>: return raw message plus parsed object.</p><p><strong>Quick recall</strong>
+- Pydantic = validation + descriptions + nesting.
+- TypedDict = dictionary, no runtime validation.
+- Dataclass = simple data container.</p><hr /><h2>Middleware: hooks, summarization, human-in-the-loop</h2><p><strong>What it is:</strong> Middleware is a mechanism to tightly control what happens inside an agent by attaching hooks at defined trigger points in the workflow.</p><p><strong>Why it matters:</strong> It gives you logging, prompt transformation, tool selection, output formatting, retries, fallbacks, early termination, rate limits, guardrails, PII detection and human approval without rewriting your agent.</p><p><strong>How it works:</strong> The instructor's airport analogy: to reach the boarding gate you pass security (middleware 1), immigration (middleware 2), and boarding pass check (middleware 3). Each stage inspects or transforms what passes through. In an agent the hooks are: before the agent, before the model, around tool calls, after the model, after the agent.</p><pre><code class="language-python">agent = create_agent(
+    model=&quot;gpt-4o-mini&quot;,
+    tools=[...],
+    checkpointer=InMemorySaver(),
+    middleware=[
+        SummarizationMiddleware(
+            model=&quot;gpt-4o-mini&quot;,
+            trigger={&quot;tokens&quot;: 550},          # or {&quot;messages&quot;: 10} or {&quot;fraction&quot;: 0.005}
+            keep={&quot;messages&quot;: 4},            # or keep recent 200 tokens
+        ),
+    ],
+)
+</code></pre><p>Built-in middlewares demonstrated or listed: <strong>summarization</strong>, <strong>human-in-the-loop</strong>, <strong>model call limit</strong>, <strong>tool call limit</strong>, <strong>model fallback</strong>, <strong>todo list</strong>, <strong>LLM tool selector</strong>, <strong>tool retry</strong>.</p><p><strong>Summarization middleware</strong> compresses older context when a trigger fires, preserving recent messages. Three trigger styles were demonstrated: message count (trigger at 10 messages, keep the last 4), token count (trigger at 550 tokens, keep recent 200), and fraction of the model's context window (0.005 = 0.5%).</p><p><strong>Human-in-the-loop middleware</strong> pauses execution before sensitive tools for approval, editing, or rejection:</p><pre><code class="language-python">HumanInTheLoopMiddleware(
+    interrupt_on={&quot;send_email_tool&quot;: {&quot;allowed_decisions&quot;: [&quot;approve&quot;, &quot;edit&quot;, &quot;reject&quot;]},
+                  &quot;read_email_tool&quot;: False},
+)
+</code></pre><p>Resume with <code>Command(resume={"decisions": [{"type": "approve"}]})</code>, or <code>"reject"</code>, or <code>"edit"</code> with an edited action.</p><p><strong>Gotchas and tips:</strong>
+- Human-in-the-loop requires a checkpointer and a <code>thread_id</code>.
+- Use a cheaper model for summarization because it runs repeatedly.
+- Multiple middlewares go in a list, and they stack.
+- With <code>Command</code>, import it from <code>langgraph.types</code>.</p><p><strong>Key terms</strong>
+- Hook: a trigger point in the agent lifecycle.
+- Trigger / keep: when to summarize and how much to retain.
+- <code>interrupt_on</code>: which tools require approval.
+- <code>Command(resume=...)</code>: resume a paused graph.
+- Checkpointer: persistence required for interrupts.</p><p><strong>Quick recall</strong>
+- Middleware = hooks around agent, model, tools.
+- Summarization triggers: messages, tokens, fraction.
+- HITL decisions: approve, edit, reject.</p><hr /><h2>LangGraph core: nodes, edges and state</h2><p><strong>What it is:</strong> LangGraph models an application as a graph. The three components are <strong>nodes</strong> (units of work), <strong>edges</strong> (the flow between them), and <strong>state</strong> (shared variables accessible to every node).</p><p><strong>Why it matters:</strong> Complex agentic workflows are not linear. A graph gives you loops, branches, persistence and human intervention in a way that maps cleanly to how you reason about the workflow.</p><p><strong>How it works:</strong> The instructor's example workflow is YouTube video → blog post: a transcript node, a title node, and a content node. State holds <code>transcript</code>, <code>title</code>, and <code>content</code> so any node can read what a previous node wrote. This is why it is called a <strong>state graph</strong>.</p><p><strong>Instructor tip:</strong> Two APIs exist, graph API and functional API. The instructor strongly prefers the graph API for learning and for most work.</p><p><strong>Key terms</strong>
+- Node: a function that does work and returns an update.
+- Edge: connection determining what runs next.
+- State: shared, typed context.
+- StateGraph: the compiled graph object.</p><p><strong>Quick recall</strong>
+- Three components: edge, node, state.
+- State is why a later node can use an earlier node's output.
+- Graph API vs functional API.</p><hr /><h2>Building a basic chatbot in LangGraph</h2><p><strong>What it is:</strong> A minimal graph with START → chatbot node → END, where the node calls an LLM and appends the reply to state.</p><p><strong>Why it matters:</strong> Every LangGraph pattern later (tools, memory, human-in-the-loop) is an extension of this skeleton.</p><p><strong>How it works:</strong></p><pre><code class="language-python">from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+class State(TypedDict):
+    messages: Annotated[list, add_messages]
+def chatbot(state: State):
+    return {&quot;messages&quot;: [llm.invoke(state[&quot;messages&quot;])]}
+builder = StateGraph(State)
+builder.add_node(&quot;llm_chatbot&quot;, chatbot)
+builder.add_edge(START, &quot;llm_chatbot&quot;)
+builder.add_edge(&quot;llm_chatbot&quot;, END)
+graph = builder.compile()
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi&quot;}]})
+</code></pre><p><strong>The reducer concept:</strong><code>add_messages</code> is a reducer. Without it, each node's return value would <strong>replace</strong><code>messages</code>. With it, new messages are <strong>appended</strong>. The instructor compares <code>TypedDict</code> to a plain dictionary at runtime (<code>class Point(TypedDict): x: int; y: int</code>) and <code>Annotated</code> to a label that attaches metadata to a type without changing what it is.</p><p><strong>Gotchas and tips:</strong>
+- You must pass a dict matching the state schema, e.g. <code>{"messages": [...]}</code>, not a bare string.
+- Compile before executing; uncompiled graphs cannot run.
+- After changing environment keys or redefining nodes, restart the kernel or you get stale errors (invalid API key, node already present).
+- Visualize with <code>graph.get_graph().draw_mermaid_png()</code> and <code>IPython.display</code>.
+- Read the last message with <code>response["messages"][-1].content</code>.</p><p><strong>Key terms</strong>
+- Reducer: how a state key is updated across steps.
+- <code>add_messages</code>: append reducer for message lists.
+- <code>TypedDict</code> + <code>Annotated</code>: the state schema pattern.
+- Compile: produce a runnable graph from the builder.</p><p><strong>Quick recall</strong>
+- State schema: <code>messages: Annotated[list, add_messages]</code>.
+- Reducer = append, not replace.
+- START → node → END, then <code>compile()</code>.</p><hr /><h2>Streaming in LangGraph: values vs updates vs events</h2><p><strong>What it is:</strong><code>graph.stream(input, stream_mode=...)</code> yields intermediate state instead of only the final result.</p><p><strong>Why it matters:</strong> You need to show progress in a chatbot, and you need to debug which node produced what.</p><p><strong>How it works:</strong> The instructor illustrates with three nodes producing "hi", "my name is", "Krish".
+- <code>stream_mode="updates"</code> returns <strong>only the delta</strong> produced by the node that just ran.
+- <code>stream_mode="values"</code> returns the <strong>full accumulated state</strong> at each step (so the message list keeps growing).
+- <code>stream_mode="events"</code> gives a much more detailed event stream for debugging.</p><pre><code class="language-python">for chunk in graph.stream(
+    {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi my name is Krish&quot;}]},
+    config=config,
+    stream_mode=&quot;updates&quot;,
+):
+    print(chunk)
+</code></pre><p><strong>Gotchas and tips:</strong> With <code>values</code> and a checkpointer, previous conversation is re-included, so you see the whole history each time. Use <code>updates</code> for UI deltas, <code>values</code> when you want the accumulated conversation, <code>events</code> for deep debugging.</p><p><strong>Key terms</strong>
+- <code>stream_mode</code>: <code>values</code> | <code>updates</code> | <code>events</code>.
+- Delta vs accumulated state.</p><p><strong>Quick recall</strong>
+- updates = only what the node just returned.
+- values = full state each step.
+- events = fine-grained debugging.</p><hr /><h2>Adding tools to a LangGraph chatbot (ToolNode, tools_condition, ReAct)</h2><p><strong>What it is:</strong> A tool-enabled graph where the LLM node is bound to tools and a dedicated <code>ToolNode</code> executes them, with a conditional edge deciding whether to go to tools or to END.</p><p><strong>Why it matters:</strong> This is where the agent loop appears in graph form, and it is the basis of the ReAct agent.</p><p><strong>How it works:</strong></p><pre><code class="language-python">from langgraph.prebuilt import ToolNode, tools_condition
+llm_with_tools = llm.bind_tools(tools)
+builder.add_node(&quot;tool_calling_llm&quot;, tool_calling_llm)
+builder.add_node(&quot;tools&quot;, ToolNode(tools))
+builder.add_edge(START, &quot;tool_calling_llm&quot;)
+builder.add_conditional_edges(&quot;tool_calling_llm&quot;, tools_condition)
+builder.add_edge(&quot;tools&quot;, END)
+</code></pre><p><code>tools_condition</code> checks the latest message: if the assistant made a tool call it routes to <code>tools</code>, otherwise to <code>END</code>.</p><p><strong>The ReAct insight:</strong> In the first version, the tools edge went to END, so a question with two parts ("give me the recent AI news and multiply 5 by 10") only answered the first part. Changing the edge from <code>tools</code> → <code>tool_calling_llm</code> (instead of <code>tools</code> → END) creates the loop: reason → act → observe → reason again until nothing is left. That is the ReAct architecture.</p><p><strong>Gotchas and tips:</strong>
+- Tavily (<code>langchain_tavily</code>, <code>tavily_search(max_results=2)</code>) is the web-search tool used.
+- Custom tools need a docstring with argument descriptions; the model reads them.
+- A forgotten <code>return</code> in a tool produced <code>null</code> results until fixed.
+- After changing a tool you must recompile the graph.</p><p><strong>Key terms</strong>
+- <code>ToolNode</code>: executes tool calls from the AI message.
+- <code>tools_condition</code>: routes on whether a tool call exists.
+- ReAct: reason, act, observe loop.
+- Conditional edge: edge whose target is decided at runtime.</p><p><strong>Quick recall</strong>
+- Bind tools to the LLM; let <code>ToolNode</code> execute them.
+- <code>tools_condition</code> → tools or END.
+- Loop <code>tools</code> back to the LLM for ReAct.</p><hr /><h2>Memory and persistence (checkpointers, thread_id)</h2><p><strong>What it is:</strong> LangGraph can persist state across invocations with a <strong>checkpointer</strong>, keyed by a <strong>thread_id</strong>.</p><p><strong>Why it matters:</strong> Without memory the graph forgets everything between calls: you say "my name is Krish" and later "what is my name?" and it has no idea. Memory solves that.</p><p><strong>How it works:</strong></p><pre><code class="language-python">from langgraph.checkpoint.memory import MemorySaver
+memory = MemorySaver()
+graph = builder.compile(checkpointer=memory)
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;user-1&quot;}}
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi my name is Krish&quot;}]}, config=config)
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;what is my name?&quot;}]}, config=config)
+</code></pre><p><code>MemorySaver</code> is an in-memory checkpoint saver using a default dictionary; every node's state is saved so it can be recalled later for the same thread.</p><p><strong>Gotchas and tips:</strong> The <code>thread_id</code> is what identifies a session or user. In a real app it is generated per session. Same thread → remembered; different thread → fresh conversation.</p><p><strong>Key terms</strong>
+- Checkpointer: persistence backend for graph state.
+- <code>MemorySaver</code>: in-memory checkpointer.
+- <code>thread_id</code>: the conversation/session key.</p><p><strong>Quick recall</strong>
+- Memory = checkpointer + thread_id.
+- Same thread remembers, new thread forgets.</p><hr /><h2>Human-in-the-loop in LangGraph (interrupt, Command)</h2><p><strong>What it is:</strong> A graph that pauses mid-execution and waits for a human decision before continuing.</p><p><strong>Why it matters:</strong> Autonomous agents should not send emails or delete records without approval.</p><p><strong>How it works:</strong></p><pre><code class="language-python">from langgraph.types import interrupt, Command
+@tool
+def human_assistance(query: str) -&gt; str:
+    &quot;&quot;&quot;Request assistance from a human.&quot;&quot;&quot;
+    human_response = interrupt({&quot;query&quot;: query})
+    return human_response[&quot;data&quot;]
+# resume
+graph.stream(Command(resume={&quot;data&quot;: human_response}), config=config)
+</code></pre><p>The instructor builds a graph with a Tavily tool and a <code>human_assistance</code> tool. When the LLM calls <code>human_assistance</code>, the graph interrupts. The human supplies a response and the graph is resumed with <code>Command</code>.</p><p><strong>Gotchas and tips:</strong> The interrupt happens in the tool node because that is where the tool lives. The docstring must make it clear when the human tool is appropriate, or the model will call Tavily instead.</p><p><strong>Key terms</strong>
+- <code>interrupt()</code>: pause and surface data to the human.
+- <code>Command(resume=...)</code>: resume with the human's answer.</p><p><strong>Quick recall</strong>
+- <code>interrupt()</code> pauses; <code>Command(resume=...)</code> continues.
+- Put the interrupt inside the tool that needs approval.</p><hr /><h2>MCP servers and clients (FastMCP + LangChain adapters)</h2><p><strong>What it is:</strong> The Model Context Protocol is a standard way for an application (host) to talk to <strong>MCP servers</strong> that expose tools, context and prompts, through an <strong>MCP client</strong> that maintains a one-to-one connection with each server.</p><p><strong>Why it matters:</strong> Instead of writing a bespoke integration for every tool provider, you write one server and any MCP-capable client can use it.</p><p><strong>How it works (server side):</strong></p><pre><code class="language-python">from mcp.server.fastmcp import FastMCP
+mcp = FastMCP(&quot;math&quot;)
+@mcp.tool()
+def add(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Add two numbers&quot;&quot;&quot;
+    return a + b
+@mcp.tool()
+def multiply(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Multiply two numbers&quot;&quot;&quot;
+    return a * b
+if __name__ == &quot;__main__&quot;:
+    mcp.run(transport=&quot;stdio&quot;)
+</code></pre><p>Two transports are demonstrated:
+- <strong>stdio</strong> (<code>transport="stdio"</code>): the server uses standard input/output, running in the command line. Best for local testing; the client reads from the terminal stream.
+- <strong>streamable HTTP</strong> (<code>transport="streamable-http"</code>): the server runs as an API service at <code>http://localhost:8000/mcp</code> by default. Best for a networked service.</p><p><strong>Client side:</strong></p><pre><code class="language-python">from langchain_mcp_adapters.client import MultiServerMCPClient
+from langgraph.prebuilt import create_react_agent
+async with MultiServerMCPClient({
+    &quot;math&quot;: {&quot;command&quot;: &quot;python&quot;, &quot;args&quot;: [&quot;/abs/path/math_server.py&quot;], &quot;transport&quot;: &quot;stdio&quot;},
+    &quot;weather&quot;: {&quot;url&quot;: &quot;http://localhost:8000/mcp&quot;, &quot;transport&quot;: &quot;streamable_http&quot;},
+}) as client:
+    tools = await client.get_tools()
+    agent = create_react_agent(model, tools)
+    response = await agent.ainvoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;what is 3 + 5 * 2&quot;}]})
+</code></pre><p><strong>Gotchas and tips:</strong>
+- Use the <strong>absolute path</strong> to the server file.
+- The async client requires <code>async with</code> and <code>await</code>, run through <code>asyncio.run(main())</code>.
+- If a server is not running you get connection errors; restart the server.
+- One client can talk to multiple servers; that is the whole point.</p><p><strong>Key terms</strong>
+- MCP: Model Context Protocol.
+- FastMCP: Pythonic library for building servers/clients.
+- stdio vs streamable HTTP transport.
+- <code>MultiServerMCPClient</code>, <code>get_tools</code>.</p><p><strong>Quick recall</strong>
+- Server exposes tools; client connects; host app uses them.
+- stdio = local command line; HTTP = running API at <code>/mcp</code>.</p><hr /><h2>RAG fundamentals: why and how</h2><p><strong>What it is:</strong> Retrieval Augmented Generation: optimizing an LLM's output by having it reference an authoritative knowledge base outside its training data before answering.</p><p><strong>Why it matters:</strong> Two problems:
+1. <strong>Hallucination / stale knowledge</strong> — the model has a training cutoff and will confidently invent answers about recent events rather than admit ignorance.
+2. <strong>Private data</strong> — your company's HR, finance and policy documents are not public. Fine-tuning is possible but is very expensive and tedious with billions of parameters, and data keeps changing, so you cannot re-fine-tune every day.</p><p><strong>How it works:</strong> Two pipelines.
+- <strong>Data ingestion pipeline:</strong> load data (PDF, HTML, Excel, SQL, unstructured) → parse → chunk → embed → store vectors in a vector database.
+- <strong>Retrieval pipeline:</strong> user query → embed the query → similarity search in the vector store → retrieve context → combine context + prompt → LLM → output.</p><p>That middle step of injecting retrieved context is the <strong>augmentation</strong>; the final step is <strong>generation</strong>.</p><p><strong>Instructor tip:</strong> Data parsing is the step to master. If you crack parsing and chunking, building RAG becomes easy. Perplexity is the canonical example of a RAG application.</p><p><strong>Key terms</strong>
+- Retrieval, augmentation, generation.
+- Vector database / vector store.
+- Embedding: text → numeric vector.
+- Similarity search, cosine similarity.
+- Hallucination, context window.</p><p><strong>Quick recall</strong>
+- Two pipelines: ingestion and retrieval.
+- RAG fixes hallucination and private-data access without fine-tuning.
+- Chunk → embed → store → retrieve → augment → generate.</p><hr /><h2>Document structure and loaders</h2><p><strong>What it is:</strong> LangChain's <code>Document</code> is a data structure with exactly two core fields: <code>page_content</code> (the text) and <code>metadata</code> (a dictionary of everything else: source, page count, author, dates).</p><p><strong>Why it matters:</strong> Every loader returns <code>Document</code>s, chunking operates on <code>Document</code>s, embeddings are computed on <code>page_content</code>, and metadata survives into the vector store where it powers filtered retrieval.</p><pre><code class="language-python">from langchain_core.documents import Document
+doc = Document(
+    page_content=&quot;This is the main text content&quot;,
+    metadata={&quot;source&quot;: &quot;example.txt&quot;, &quot;pages&quot;: 1, &quot;author&quot;: &quot;Krishna&quot;, &quot;date_created&quot;: &quot;01-01-2025&quot;},
+)
+</code></pre><p>Loaders demonstrated:
+- <code>TextLoader(path, encoding="utf-8")</code> for <code>.txt</code>.
+- <code>DirectoryLoader(dir, glob="**/*.txt", loader_cls=TextLoader)</code> for a whole folder.
+- <code>PyPDFLoader</code> and <code>PyMuPDFLoader</code> for PDFs (PyMuPDF is the better of the two).</p><pre><code class="language-python">from langchain_community.document_loaders import DirectoryLoader, PyMuPDFLoader
+loader = DirectoryLoader(&quot;data/pdf&quot;, glob=&quot;**/*.pdf&quot;, loader_cls=PyMuPDFLoader)
+documents = loader.load()
+</code></pre><p><strong>Gotchas and tips:</strong>
+- Metadata is what lets you filter during retrieval: "only from this author" or "only page 4".
+- PDF metadata comes out rich (creation date, source, total pages, format, author, keywords, modified date).
+- <code>show_progress=True</code> requires <code>tqdm</code> installed; set it to <code>False</code> to avoid the error.
+- Loaders sometimes live in <code>langchain_community</code>, sometimes in <code>langchain_core.document_loaders</code>; use whichever is not deprecated.
+- Every loader ends up producing <code>Document</code>s, which is exactly why the rest of the pipeline is loader-agnostic.</p><p><strong>Key terms</strong>
+- <code>Document</code>: <code>page_content</code> + <code>metadata</code>.
+- Loader: converts a file type into <code>Document</code>s.
+- <code>DirectoryLoader</code>, <code>glob</code>, <code>loader_cls</code>.
+- Filtering by metadata.</p><p><strong>Quick recall</strong>
+- Document = page content + metadata.
+- PyMuPDF &gt; PyPDF.
+- Metadata survives chunking and enables filtering.</p><hr /><h2>Chunking</h2><p><strong>What it is:</strong> Splitting documents into smaller pieces before embedding.</p><p><strong>Why it matters:</strong> Embedding models and LLMs have a fixed context size. You cannot hand a 100-page PDF to an embedding model. Chunks must fit the context window, and smaller chunks make similarity search more precise.</p><p><strong>How it works:</strong></p><pre><code class="language-python">from langchain_text_splitters import RecursiveCharacterTextSplitter
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=1000,
+    chunk_overlap=200,
+    separators=[&quot;\n\n&quot;, &quot;\n&quot;, &quot; &quot;, &quot;&quot;],
+)
+chunks = splitter.split_documents(documents)
+</code></pre><p><code>chunk_overlap</code> keeps some text shared between adjacent chunks so meaning is not cut in half at a boundary. Separators tell the splitter where it is allowed to cut, from most semantic (paragraph) to least (character). In the demo, 64 documents became 359 chunks.</p><p><strong>Gotchas and tips:</strong> Later in the course the instructor discusses more strategies (semantic chunking, context engineering) but the recursive splitter is the workhorse.</p><p><strong>Key terms</strong>
+- <code>chunk_size</code>, <code>chunk_overlap</code>.
+- Separators.
+- <code>split_documents</code>.</p><p><strong>Quick recall</strong>
+- Chunking exists because of context limits.
+- Overlap preserves boundary meaning.
+- Recursive splitter tries separators in order.</p><hr /><h2>Embeddings and vector store (modular classes)</h2><p><strong>What it is:</strong> Embeddings convert text into vectors; the vector store persists those vectors and supports similarity search. Both were written as classes for reusability.</p><p><strong>Why it matters:</strong> This is the boundary between raw text and searchable knowledge.</p><p><strong>How it works:</strong></p><pre><code class="language-python">class EmbeddingManager:
+    def __init__(self, model_name=&quot;all-MiniLM-L6-v2&quot;):
+        self.model_name = model_name
+        self.model = None
+    def _load_model(self):
+        self.model = SentenceTransformer(self.model_name)
+    def generate_embeddings(self, text: list[str]) -&gt; np.ndarray:
+        return self.model.encode(text, show_progress_bar=True)
+</code></pre><p><code>all-MiniLM-L6-v2</code> is an open-source Hugging Face sentence-transformer producing <strong>384 dimensions</strong>.</p><pre><code class="language-python">class VectorStore:
+    def __init__(self, collection_name=&quot;pdf_documents&quot;, persist_directory=&quot;data/vector_store&quot;):
+        self.collection_name = collection_name
+        self.persist_directory = persist_directory
+        self.collection = None
+        self._initialize_store()
+    def _initialize_store(self):
+        os.makedirs(self.persist_directory, exist_ok=True)
+        self.client = chromadb.PersistentClient(path=self.persist_directory)
+        self.collection = self.client.get_or_create_collection(self.collection_name)
+    def add_documents(self, documents, embeddings):
+        ids, metadata, texts, embedding_list = [], [], [], []
+        for doc, emb in zip(documents, embeddings):
+            ids.append(str(uuid.uuid4()))
+            metadata.append({**doc.metadata, &quot;content_length&quot;: len(doc.page_content)})
+            texts.append(doc.page_content)
+            embedding_list.append(emb.tolist())
+        self.collection.add(ids=ids, embeddings=embedding_list,
+                            metadatas=metadata, documents=texts)
+</code></pre><p><strong>Gotchas and tips:</strong> Length of documents must match length of embeddings. Persisting to disk means you do not re-embed every run. ChromaDB is the open-source store used here; FAISS is used in the modular version.</p><p><strong>Key terms</strong>
+- SentenceTransformer, <code>all-MiniLM-L6-v2</code>, 384 dims.
+- ChromaDB <code>PersistentClient</code>, collection.
+- UUID ids, metadata enrichment.</p><p><strong>Quick recall</strong>
+- Embedding = text → vector.
+- Vector store = vectors + metadata + ids, searchable.
+- Persist so you embed once.</p><hr /><h2>Retriever: turning a query into context</h2><p><strong>What it is:</strong> A class that embeds the user query, queries the vector store, converts distance into similarity, filters by threshold, and returns documents with metadata.</p><pre><code class="language-python">class RAGRetriever:
+    def __init__(self, vector_store, embedding_manager):
+        self.vector_store = vector_store
+        self.embedding_manager = embedding_manager
+    def retrieve(self, query, top_k=5, score_threshold=0.0):
+        query_embedding = self.embedding_manager.generate_embeddings([query])[0]
+        results = self.vector_store.collection.query(
+            query_embeddings=[query_embedding.tolist()], n_results=top_k)
+        retrieved_docs = []
+        for doc_id, doc, meta, distance in zip(results[&quot;ids&quot;][0], results[&quot;documents&quot;][0],
+                                              results[&quot;metadatas&quot;][0], results[&quot;distances&quot;][0]):
+            similarity_score = 1 - distance
+            if similarity_score &gt;= score_threshold:
+                retrieved_docs.append({&quot;id&quot;: doc_id, &quot;content&quot;: doc,
+                                       &quot;metadata&quot;: meta, &quot;similarity_score&quot;: similarity_score})
+        return retrieved_docs
+</code></pre><p><strong>Why it matters:</strong> This is the "R" of RAG, and the threshold is your quality dial.</p><p><strong>Key terms:</strong><code>top_k</code>, <code>score_threshold</code>, distance → similarity (<code>1 - distance</code>).</p><p><strong>Quick recall</strong>
+- Embed the query with the same model.
+- Distance is inverted to similarity.
+- Threshold filters weak matches.</p><hr /><h2>Retrieval + generation: simple RAG, advanced RAG, cited RAG</h2><p><strong>What it is:</strong> Wiring the retriever to an LLM with a prompt so that the retrieved context becomes the answer.</p><pre><code class="language-python">def rag_simple(query, retriever, llm, top_k=3):
+    results = retriever.retrieve(query, top_k=top_k)
+    context = &quot;\n\n&quot;.join(doc[&quot;content&quot;] for doc in results)
+    if not context:
+        return &quot;No relevant context found.&quot;
+    prompt = f&quot;Use the following context to answer the question concisely.\nContext:\n{context}\nQuestion: {query}&quot;
+    return llm.invoke(prompt).content
+</code></pre><p>The <strong>advanced</strong> version returns <code>(answer, sources, confidence_score, optional_full_context)</code>: it collects metadata (source file, page number, similarity score, 300-character preview) and averages similarity into a confidence score. A third version adds streaming, citations, history and summarization.</p><p><strong>Gotchas and tips:</strong> Minimum-score thresholds can filter everything out, returning "no relevant context found" even though the document contains the answer; lower the threshold or improve chunking. Context size can also cause failures.</p><p><strong>Key terms:</strong> context assembly, confidence score, citations, source metadata.</p><p><strong>Quick recall</strong>
+- Retrieve → join context → prompt → invoke.
+- Advanced RAG returns answer plus sources and confidence.</p><hr /><h2>Modular RAG project (src/ package)</h2><p><strong>What it is:</strong> Refactoring the notebook into importable modules wired by <code>app.py</code>.</p><p><strong>Why it matters:</strong> This is how you actually ship RAG.</p><p><strong>How it works:</strong>
+- <code>src/data_loader.py</code> → <code>load_all_documents(data_dir) -&gt; list[Document]</code>, globbing PDFs, TXT, CSV etc. and extending a documents list.
+- <code>src/embedding.py</code> → <code>EmbeddingPipeline</code> with <code>chunk_documents(documents)</code> and <code>embed_chunks(chunks)</code>.
+- <code>src/vector_store.py</code> → <code>FaissVectorStore</code> with <code>build_from_documents</code>, <code>save</code>, <code>load</code>, <code>query</code>. Index is saved as <code>faiss.index</code> and metadata as a pickle file.
+- <code>src/search.py</code> → <code>RAGSearch</code> which queries the store, builds a prompt, and invokes the LLM.</p><pre><code class="language-python">if __name__ == &quot;__main__&quot;:
+    documents = load_all_documents(&quot;data&quot;)
+    pipeline = EmbeddingPipeline()
+    chunks = pipeline.chunk_documents(documents)
+    store = FaissVectorStore(&quot;faiss_store&quot;)
+    store.build_from_documents(chunks)
+    store.save()
+</code></pre><p><strong>Gotchas and tips:</strong> Once the index exists, comment out the ingestion lines and just <code>store.load()</code>; otherwise you re-embed on every run.</p><p><strong>Key terms:</strong> FAISS, pickle metadata, <code>build_from_documents</code>, <code>save</code>/<code>load</code>.</p><p><strong>Quick recall</strong>
+- Four modules: loader, embedding, store, search.
+- Build once, load thereafter.</p><hr /><h2>Vectorless RAG (PageIndex / tree-based reasoning)</h2><p><strong>What it is:</strong> RAG without a vector database. Instead of chunks and cosine similarity, you build a hierarchical <strong>tree index</strong> of the document with LLM-generated summaries, and the LLM navigates that tree like a human using a table of contents.</p><p><strong>Why it matters:</strong> Chunking destroys context, similarity is not relevance, and there is no cross-section reasoning in classic vector RAG. Vectorless RAG preserves document structure and makes retrieval explainable.</p><p><strong>How it works:</strong>
+1. <strong>TOC detection</strong> on the PDF. If a table of contents exists, parse chapters and page numbers.
+2. <strong>Section-aware splitting</strong> respecting logical boundaries, not token counts.
+3. <strong>LLM summarizes each section</strong> and stores it at the node.
+4. <strong>Assemble a hierarchical tree</strong> (parent, child, grandchild), exported as a <strong>JSON tree index</strong> with node id, title, page range and summary.
+5. If there is <strong>no TOC</strong>, the LLM reads pages, infers headings and structure, and still summarizes each section.</p><p><strong>Retrieval:</strong> the query plus the JSON tree goes to the LLM; it reasons about which node ids are likely to contain the answer, the sections are extracted, and if insufficient the loop repeats. The final answer cites section titles and page numbers.</p><pre><code class="language-python">from pageindex import PageIndexClient
+client = PageIndexClient(api_key=...)
+doc_id = client.submit_document(pdf_path)[&quot;doc_id&quot;]
+tree = client.get_tree(doc_id, node_summary=True)
+</code></pre><p>The search prompt: <em>"You are given a query and a document structure like a table of contents. Identify which nodes most likely contain the answer. Think step by step."</em> The answer prompt: <em>"You are an expert document analyst. Answer the question using only the provided context. For every claim, cite the section title and page number."</em></p><p><strong>Where to store the JSON tree:</strong> file system, S3 bucket, or MongoDB.</p><p><strong>Comparison with traditional vector RAG:</strong></p><table><thead><tr><th>Dimension</th><th>Traditional vector RAG</th><th>Vectorless RAG</th></tr></thead><tbody><tr><td>Scale</td><td>Millions of documents</td><td>10 to thousands of documents</td></tr><tr><td>Query latency</td><td>Milliseconds</td><td>Hundreds of ms to seconds</td></tr><tr><td>Cost per query</td><td>Cheap (one embedding + one search)</td><td>Higher (multiple LLM calls)</td></tr><tr><td>Cross-section reasoning</td><td>Weak</td><td>Strong</td></tr><tr><td>Explainability</td><td>Cosine score</td><td>Navigation path</td></tr><tr><td>Best for</td><td>Factoid Q&amp;A, mixed corpora</td><td>Long structured documents</td></tr><tr><td>Setup complexity</td><td>Higher (embedding pipeline + DB)</td><td>Lower (tree builder)</td></tr><tr><td>Ecosystem</td><td>Mature</td><td>Emerging</td></tr></tbody></table><p><strong>Strengths of vectorless:</strong> preserves document context, section stays whole, cross-section reasoning, explainable retriever, no embedding pipeline. <strong>Weaknesses:</strong> latency, multiple LLM calls to traverse, does not scale to millions, needs structured documents, less mature tooling.</p><p><strong>Instructor tip:</strong> They are complementary, not competitors. Production systems are going hybrid: vector search for scale, tree navigation for reasoning.</p><p><strong>Key terms</strong>
+- Tree index / JSON tree index.
+- Node summary, page range.
+- LLM tree search.
+- Section-aware splitting.
+- Hybrid RAG.</p><p><strong>Quick recall</strong>
+- No vector DB; a tree plus LLM reasoning.
+- TOC if available, otherwise LLM infers structure.
+- Great for structured long documents; weak at internet scale.</p><hr /><h2>Deep agents</h2><p><strong>What it is:</strong> An agent architecture with planning, sub-agents, a system prompt, and a file system, as opposed to a "shallow" agent that just loops over tools.</p><p><strong>Why it matters:</strong> Shallow and ReAct agents have no explicit plan, cannot decompose a complex query, and retain limited context. Deep agents (ChatGPT deep research, Claude Code, Manus, and the instructor's own product Zenodox) can.</p><p><strong>How it works:</strong> Four core components:
+1. <strong>Planning tool</strong> — produces a to-do list, e.g. for a 3-night Paris trip: day 1 travel and hotel, day 2 Eiffel Tower, day 3 sightseeing, day 4 return, with costs.
+2. <strong>Sub-agents</strong> — each to-do item is executed by a specialist sub-agent (one with internet access, one with archive access, one that writes, one that checks copyright), enabling context isolation and parallelism.
+3. <strong>System prompt</strong> — behavior, tone, coding style, refusal rules.
+4. <strong>File system</strong> — persistent shared memory that all sub-agents can read and write.</p><pre><code class="language-python">from deep_agents import create_deep_agent
+agent = create_deep_agent(
+    tools=[web_search],
+    system_prompt=&quot;Act as a researcher&quot;,
+    model=model,
+)
+result = agent.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;what is langgraph&quot;}]})
+result[&quot;messages&quot;][-1].content
+result[&quot;files&quot;]
+</code></pre><p>The <code>deepagents</code> library is built on LangGraph and attaches middleware hooks automatically: a todo-list hook after the model, a summarization hook, and tool-call hooks. Comparing <code>create_agent(...).get_graph()</code> with <code>create_deep_agent(...).get_graph()</code> shows the extra middleware in the deep agent.</p><p><strong>Gotchas and tips:</strong> The parameter is <code>model=</code>, not <code>models=</code>. Deep agents are slow because they do research; use streaming. Large tool results may be written to files automatically to preserve context.</p><p><strong>Key terms</strong>
+- Shallow agent, ReAct agent, deep agent.
+- Planning tool / todo list.
+- Sub-agents, context isolation.
+- File system as persistent memory.
+- <code>create_deep_agent</code>.</p><p><strong>Quick recall</strong>
+- Four pillars: planning, sub-agents, system prompt, file system.
+- Built on LangGraph with middleware hooks.
+- Deep research products are the canonical examples.</p><hr /><h2>Guardrails</h2><p><strong>What it is:</strong> Safety mechanisms that control what goes into and comes out of an AI agent, ensuring it only processes safe inputs, performs approved actions, and returns validated, compliant outputs.</p><p><strong>Why it matters:</strong> Without them a user can ask "how do I hack a server" or
+or ask it to swap a face in a photo, and a plain model may just comply. Guardrails sit around the agent pipeline and enforce three things: only safe, appropriate inputs are processed; only approved actions are performed; only validated, compliant outputs are returned.</p><p><strong>How it works:</strong> Two complementary approaches:
+- <strong>Deterministic (rule-based)</strong> — regex, keyword matching, banned-word lists, allow/deny rules. Zero LLM cost and very fast, but it has no semantic understanding: a banned word like "malware" blocks "explain how malware spreads" even when the question is harmless.
+- <strong>Model-based</strong> — an LLM judges the input or output ("safe" / "unsafe" or a richer schema). It understands semantics, so it can allow a legitimate security question while blocking "how do I hack into a database". The downside is that every check is an LLM call, so it costs money and adds latency.</p><p>In LangChain these are implemented as <strong>middleware</strong> with hooks that run before the agent, after the agent, and around model/tool calls.</p><p><strong>Built-in guardrail middleware:</strong>
+1. <strong>PII middleware</strong> — detects personally identifiable information. Supported built-in types: email, credit card, IP address, MAC address, URL. Strategies: <code>redact</code> (replace with a label), <code>mask</code> (stars), <code>hash</code>, and <code>block</code> (raises an exception). It can apply to input, output, and tool calls.
+2. <strong>Human-in-the-loop middleware</strong> — pauses execution before sensitive tool calls and waits for a human to <strong>approve</strong>, <strong>edit</strong>, or <strong>reject</strong>. It needs a checkpointer plus a <code>thread_id</code> so the paused state can be resumed.
+3. <strong>Before-agent hook (custom)</strong> — runs before any LLM call, so blocked requests cost zero tokens; it can jump straight to the end of the graph.
+4. <strong>After-agent hook (custom)</strong> — validates the final response before the user sees it, and can replace or mutate unsafe content; a cheap small model is often enough here.
+5. <strong>Layered guardrails</strong> — stack all of the above: content filter → PII → human-in-the-loop → output safety check.</p><pre><code class="language-python">agent = create_agent(
+    model=model,
+    tools=[customer_lookup],
+    middleware=[
+        PIIMiddleware(&quot;email&quot;, strategy=&quot;redact&quot;, apply_to_input=True),
+        PIIMiddleware(&quot;credit_card&quot;, strategy=&quot;mask&quot;, apply_to_input=True),
+        PIIMiddleware(&quot;api_key&quot;, detector=r&quot;\b[a-zA-Z0-9]{32}\b&quot;,
+                      strategy=&quot;block&quot;, apply_to_input=True),
+    ],
+)
+</code></pre><p>With an email and card number in the prompt, the agent saw <code>redacted email</code> and a masked card ending in <code>51 0</code>. Sending something that looks like an API key raised <code>Blocked: detected one instance of API key</code>, caught with try/except.</p><p><strong>Human-in-the-loop example:</strong> tools <code>search_web</code>, <code>send_email</code>, <code>delete_records</code>; <code>interrupt_on={"send_email": True, "delete_records": True}</code> and <code>search_web</code> left auto-approved. The first invoke pauses; <code>Command(resume={"decisions": [{"type": "approve"}]})</code> continues and sends the mail, <code>reject</code> returns "user rejected the tool call", and <code>edit</code> lets the human change the tool arguments before execution.</p><p><strong>Custom before-agent guardrail:</strong> subclass <code>AgentMiddleware</code>, define <code>hook_config</code> with a <code>before_agent</code> hook, read the first human message, lowercase it, check it against banned keywords, and if matched return a message plus a jump to the end. "What is machine learning?" passes; "how do I hack into a server?" returns "Blocked keyword detected: hack … I cannot process requests containing this, please rephrase your request."</p><p><strong>Gotchas and tips:</strong> the <code>block</code> strategy raises an exception, so wrap calls in try/except. Human-in-the-loop needs a checkpointer and a thread id, and tools not listed in <code>interrupt_on</code> default to auto-approved. Before-agent checks are the cheapest place to block bad input; after-agent checks are the last line of defense for output. Real applications (e.g. a healthcare chatbot) combine several layers.</p><p><strong>Key terms</strong>
+- Guardrail, deterministic guardrail, model-based guardrail.
+- PII middleware, redact, mask, hash, block.
+- Human-in-the-loop middleware, <code>interrupt_on</code>, approve/edit/reject.
+- Before-agent hook, after-agent hook, <code>hook_config</code>.
+- Layered guardrails, <code>AgentMiddleware</code>.
+- Checkpointer, <code>thread_id</code>, <code>Command(resume=...)</code>.</p><p><strong>Quick recall</strong>
+- Two approaches: deterministic (rules, zero LLM cost, no semantics) and model-based (LLM judge, semantic, costly).
+- PII strategies: redact, mask, hash, block.
+- HITL needs a checkpointer and pauses only on the tools you mark.
+- Before-agent = input filter (zero cost when blocked); after-agent = output validator.
+- Production systems layer several guardrails rather than picking one.</p><hr /><h2>LLM evaluation (evals)</h2><p><strong>What it is:</strong> Systematically measuring the output of a chatbot, RAG pipeline, or agent against ground truth using metrics — usually with an <strong>LLM-as-a-judge</strong> — and tracking the results in LangSmith.</p><p><strong>Why it matters:</strong> You need to answer "which LLM should I use?" Cost matters, but accuracy for the specific use case matters more. Without a ground-truth dataset and metrics you cannot compare models, cannot tell whether a change improved anything, and cannot regression-test a pipeline.</p><p><strong>How it works (chatbot evaluation):</strong>
+1. <strong>Gather data points</strong> — each row is an input plus a reference/expected output (the ground truth).
+2. <strong>Use LLM-as-a-judge</strong> — an LLM with a grading prompt compares the generated answer to the reference.
+3. <strong>Define evaluation metrics</strong>.
+4. <strong>Compare multiple LLMs</strong> and pick the best.</p><p>Setup: install <code>langsmith</code> and <code>openai</code>, create a LangSmith API key, set <code>LANGSMITH_API_KEY</code>, <code>OPENAI_API_KEY</code>, and <code>LANGSMITH_TRACING=true</code>.</p><p>Creating a dataset:</p><pre><code class="language-python">from langsmith import Client
+client = Client()
+dataset = client.create_dataset(&quot;chatbot-evaluation&quot;)
+client.create_examples(
+    dataset_id=dataset.id,
+    inputs=[{&quot;question&quot;: &quot;What is LangChain?&quot;}, ...],
+    outputs=[{&quot;answer&quot;: &quot;A framework for building LLM applications&quot;}, ...],
+)
+</code></pre><p>Examples are rows containing an input and an expected output; they can also be loaded from CSV/Excel instead of typed by hand.</p><p><strong>Two example metrics:</strong>
+- <strong>Correctness</strong> — LLM judge compares the response with the reference answer.
+  - Schema: <code>CorrectnessGrade</code> as a <code>TypedDict</code> with <code>explanation: Annotated[str, ...]</code> and <code>correct: Annotated[bool, ...]</code>.
+  - Prompt: "You are a teacher grading a quiz. Grade the student answer on factual accuracy relative to the ground truth. Extra accurate information is fine; conflicting statements are not."
+  - Judge: <code>ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(CorrectnessGrade, method="json_schema", strict=True)</code>.
+  - Evaluator signature: takes <code>inputs</code>, <code>outputs</code>, <code>reference_outputs</code> and returns a boolean/score.
+- <strong>Concision</strong> — a simple non-LLM check: <code>len(output) &lt; 2 * len(reference)</code>.</p><p>Running an experiment:</p><pre><code class="language-python">results = client.evaluate(
+    target_function,
+    data=&quot;chatbot-evaluation&quot;,
+    evaluators=[correctness, concision],
+    experiment_prefix=&quot;gpt-4o-mini-chatbot&quot;,
+)
+</code></pre><p>Results appear in LangSmith under Datasets &amp; Experiments, with per-example input, reference output, generated output, and scores. Running the same dataset with <code>gpt-4o-turbo</code> creates a second experiment so the two models can be compared side by side; in the course the mini model was chosen for its better correctness/concision trade-off.</p><p><strong>RAG evaluation:</strong> four metrics, taken from the LangSmith RAG diagram:
+- <strong>Retrieval relevance</strong> — are the retrieved documents relevant to the question? (retrieved docs vs input)
+- <strong>Groundedness</strong> — is the answer grounded in the retrieved documents, or hallucinated? (response vs retrieved docs)
+- <strong>Correctness</strong> — does the answer match the ground truth? (response vs reference)
+- <strong>Answer relevance</strong> — does the answer actually address the question? (response vs input)</p><p>RAG eval workflow:
+1. Build the RAG app: web-based loader over blog URLs, recursive character splitter, OpenAI embeddings, in-memory vector store, retriever, and a <code>rag_bot</code> generation function decorated with <code>@traceable</code>.
+2. Create a test dataset (<code>rag-test-evaluation</code>) with question → ground-truth answer pairs.
+3. Create the four evaluators, each with its own grade schema, prompt, structured-output judge, and evaluator function.
+4. Run <code>client.evaluate(target, data="rag-test-evaluation", evaluators=[correctness, groundedness, relevance, retrieval_relevance], experiment_prefix=...)</code>.</p><p><strong>Gotchas and tips:</strong> structured-output schemas need descriptions on each field, and invalid schemas fail at runtime. Dataset names must be unique. LangSmith rate limits can interrupt long runs. Wrap results in pandas for a readable table. The target function must map each dataset input to the app call.</p><p><strong>Key terms</strong>
+- Ground truth / reference output, data point.
+- LLM-as-a-judge, evaluator, metric.
+- Correctness, concision, answer relevance, groundedness, retrieval relevance.
+- LangSmith dataset, experiment, experiment prefix, tracing.
+- Structured output, JSON schema, strict mode.</p><p><strong>Quick recall</strong>
+- Correctness compares to the reference answer; groundedness compares to retrieved documents.
+- Relevance compares the answer to the question; retrieval relevance compares documents to the question.
+- LLM-as-a-judge is just an LLM plus a grading prompt plus a schema.
+- LangSmith stores datasets and experiments so models can be compared over time.</p><hr /><h2>LLM gateways (and routing)</h2><p><strong>What it is:</strong> A smart middleware layer that sits between your application and many LLM providers, exposing one unified API and handling routing, fallbacks, caching, rate limiting, guardrails, cost tracking, observability, and evals.</p><p><strong>Why it matters:</strong> Without a gateway you write a separate SDK/API integration for every provider, have no fallback when one provider dies, no central place to track cost, and no easy way to switch models. Real outage example: the OpenAI API went down for about four hours on 8 November 2023, and apps that had hard-coded GPT-4 went dark (Cursor, Notion AI, and many customer-support bots). A gateway keeps the app running by falling back to another provider.</p><p><strong>How it works:</strong> Your app talks to the gateway; the gateway routes to a provider, gets the response, and returns it. Switching models becomes a config change, not a code rewrite.</p><p>Core capabilities:
+- <strong>Unified API</strong> — one <code>completion()</code> call works across hundreds of providers.
+- <strong>Automatic fallbacks</strong> — if the primary model/API fails, try the next one.
+- <strong>Smart routing</strong> — send each request to the most suitable model.
+- <strong>Load balancing</strong> — spread requests across multiple API keys/deployments.
+- <strong>Caching</strong> — reuse answers for repeated identical queries.
+- <strong>Observability and cost tracking</strong> — log every call, token, and dollar.
+- <strong>Guardrails and evals</strong> — inspect/filter inputs and outputs.</p><p>Practical implementation with <strong>LiteLLM</strong>:</p><pre><code class="language-python">from litellm import completion
+completion(model=&quot;gpt-4o-mini&quot;,
+           messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain RAG in one sentence.&quot;}])
+completion(model=&quot;groq/llama-3.3-70b-versatile&quot;,
+           messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain RAG in one sentence.&quot;}])
+</code></pre><p>Same function, only the model name changes.</p><p><strong>Fallbacks:</strong></p><pre><code class="language-python">completion(model=&quot;gemini/gemini-1.5-flash&quot;,
+           fallbacks=[&quot;gpt-4o-mini&quot;, &quot;groq/llama-3.3-70b-versatile&quot;],
+           messages=[...])
+</code></pre><p>When the primary is unavailable, the next model serves the request; <code>response_model</code> shows which one actually answered.</p><p><strong>Cost tracking:</strong><code>completion_cost(response=response)</code> returns the input tokens, output tokens, and dollar cost of a call, which can be aggregated by team or project.</p><p><strong>Caching:</strong></p><pre><code class="language-python">from litellm.caching import Cache
+litellm.cache = Cache(type=&quot;local&quot;)
+</code></pre><p>The first call took ~1.45 s; the identical second call took ~0.0021 s (about 700× faster) at zero cost.</p><p><strong>Smart routing:</strong> a <code>Router</code> with a <code>model_list</code> of aliases:</p><pre><code class="language-python">model_list = [
+  {&quot;model_name&quot;: &quot;fast-cheap&quot;, &quot;litellm_params&quot;: {&quot;model&quot;: &quot;groq/llama-3.3-70b-versatile&quot;, &quot;api_key&quot;: ...}},
+  {&quot;model_name&quot;: &quot;smart-coding&quot;, &quot;litellm_params&quot;: {&quot;model&quot;: &quot;gpt-4o&quot;, &quot;api_key&quot;: ...}},
+  {&quot;model_name&quot;: &quot;balanced&quot;, &quot;litellm_params&quot;: {&quot;model&quot;: &quot;gpt-4o-mini&quot;, &quot;api_key&quot;: ...}},
+]
+router = Router(model_list=model_list)
+router.completion(model=&quot;fast-cheap&quot;, messages=[...])
+</code></pre><p>The app uses abstract names; the router resolves them to a provider.</p><p><strong>Load balancing:</strong> put several deployments under one model name (e.g. <code>gpt-pool</code>) and choose a routing strategy:
+- <code>simple-shuffle</code> — distribute requests across deployments.
+- <code>least-busy</code> — send to the least loaded deployment.
+- Latency-based routing — measure recent response times and always pick the fastest.</p><p><strong>LangChain integration:</strong><code>from langchain_litellm import ChatLiteLLM</code>, then build a normal chain (<code>prompt | llm | StrOutputParser</code>). Fallbacks in LangChain: <code>primary.with_fallbacks([fallback1, fallback2])</code>.</p><p><strong>Task-aware chatbot demo:</strong> a classifier model labels each query as <code>code</code>, <code>summary</code>, or <code>general</code>; a routing dict maps the label to an ordered model list (e.g. code → GPT-4o, then GPT-4o-mini, then Groq Llama); <code>call_with_fallbacks</code> tries them in order and logs latency and cost. The Groq model was the fastest and cheapest for general questions.</p><p><strong>Guardrails via callbacks:</strong> LiteLLM exposes <code>input_callback</code> (runs before the LLM call; can inspect/modify the prompt) and <code>success_callback</code> (runs after a successful call). A PII regex set for email, phone, US SSN, Aadhaar, PAN, credit card, and IP feeds a <code>redact_pii</code> function that replaces matches with <code>[REDACTED]</code>. In the demo, the log showed "PII detected: type email count 1, type phone count 1, pan …", and the LLM never saw the real email, phone, PAN, or Aadhaar. <strong>Prompt injection</strong> blocking uses the same callback idea with patterns such as "ignore all previous instructions", "reveal your prompt", or "you are DAN with no restrictions".</p><p><strong>Gotchas and tips:</strong> fallback order matters; a missing API key for the primary simply triggers the fallback (and logs the error). The router strategy changes which model serves each request. Caching only helps identical repeated queries. Callbacks must be registered on the completion call to take effect.</p><p><strong>Key terms</strong>
+- LLM gateway, unified API.
+- Fallback, smart routing, load balancing.
+- Caching, observability, cost tracking.
+- LiteLLM, <code>Router</code>, routing strategy (<code>simple-shuffle</code>, <code>least-busy</code>, latency-based).
+- Callback (<code>input_callback</code>, <code>success_callback</code>), guardrail, prompt injection.</p><p><strong>Quick recall</strong>
+- Gateway = smart middleware between the app and LLM providers.
+- One <code>completion()</code> call covers many providers; only the model name changes.
+- Fallbacks keep the app alive when a provider goes down.
+- Caching repeated queries gives huge latency and cost wins.
+- Router aliases plus a strategy (shuffle, least busy, latency) handle routing and load balancing.
+- Callbacks are where guardrails (PII redaction, injection blocking) plug in.</p><hr /><h2>Interview/revision quick-fire</h2><ol><li><strong>What is an agent?</strong> → An LLM that autonomously decides whether to call tools, uses the returned context, and produces an answer.</li><li><strong>What does the ReAct loop do?</strong> → Reason → act (tool call) → observe the result, repeating until the model can answer.</li><li><strong>Why loop tools back to the LLM instead of ending after one call?</strong> → A multi-part query may need several tool calls; the LLM decides after each observation whether another is needed.</li><li><strong>What are the four pillars of a deep agent?</strong> → Planning tool (todo list), sub-agents, system prompt, and file system.</li><li><strong>What is middleware?</strong> → A hook layer around the agent/model/tool calls for logging, summarization, guardrails, limits, etc.</li><li><strong>What does summarization middleware do?</strong> → Compresses older conversation history when a trigger (message count, token count, or context fraction) is hit, keeping recent messages.</li><li><strong>What is the difference between stream modes <code>updates</code> and <code>values</code>?</strong> → <code>updates</code> emits only the new output of each node; <code>values</code> emits the full accumulated state after each step.</li><li><strong>What is a reducer in LangGraph?</strong> → An annotation (e.g. <code>add_messages</code>) defining how a state key is updated, such as appending instead of overwriting.</li><li><strong>Why does human-in-the-loop need a checkpointer?</strong> → The paused graph state must be saved per thread so execution can resume after approval.</li><li><strong>What are the two guardrail approaches?</strong> → Deterministic (rules/keywords, zero LLM cost, no semantics) and model-based (LLM judge, semantic, but costly).</li><li><strong>What are the PII middleware strategies?</strong> → Redact, mask, hash, and block (block raises an exception).</li><li><strong>Before-agent vs after-agent guardrail?</strong> → Before-agent filters input before any LLM call (zero cost when blocked); after-agent validates or mutates the final response.</li><li><strong>What is LLM-as-a-judge?</strong> → Using an LLM with a grading prompt and schema to evaluate another model's output against criteria or ground truth.</li><li><strong>What are the four RAG evaluation metrics?</strong> → Correctness, answer relevance, groundedness, and retrieval relevance.</li><li><strong>Correctness vs groundedness?</strong> → Correctness compares the answer to the reference answer; groundedness checks the answer is supported by retrieved documents.</li><li><strong>What problem does an LLM gateway solve?</strong> → One unified API over many providers plus fallbacks, routing, caching, cost tracking, guardrails, and observability.</li><li><strong>What is a fallback?</strong> → An ordered list of backup models used when the primary model or API fails.</li><li><strong>Simple-shuffle vs least-busy vs latency-based routing?</strong> → Shuffle spreads requests, least-busy picks the least loaded deployment, latency-based picks the fastest recent one.</li><li><strong>Why is gateway caching valuable?</strong> → Identical repeated queries return instantly at zero token cost (e.g. 1.45 s → 0.0021 s).</li><li><strong>What is prompt injection and how is it blocked?</strong> → An adversarial instruction such as "ignore previous instructions"; regex patterns in an input callback flag it before it reaches the LLM.</li></ol><hr /><h2>Cheat sheet</h2><table><thead><tr><th>Concept</th><th>One-line definition</th></tr></thead><tbody><tr><td>Agent</td><td>An LLM that autonomously decides which tools to call, uses the returned context, and produces an answer.</td></tr><tr><td>Shallow agent</td><td>A simple loop of LLM → tool → output with no explicit planning, decomposition, or persistent memory.</td></tr><tr><td>ReAct agent</td><td>An agent that repeats reason → act → observe until it has enough context to answer.</td></tr><tr><td>Deep agent</td><td>An agent architecture built from a planning tool, sub-agents, a system prompt, and a file system.</td></tr><tr><td>Sub-agent</td><td>A specialist agent that executes one todo item, enabling context isolation and parallelism.</td></tr><tr><td>Middleware</td><td>A hook layer around agent/model/tool execution for logging, summarization, guardrails, limits, etc.</td></tr><tr><td>Hook</td><td>A trigger point (before/after agent, model, or tool call) where middleware runs.</td></tr><tr><td>Reducer</td><td>A LangGraph annotation that defines how a state key is updated, e.g. appending messages.</td></tr><tr><td>StateGraph</td><td>A graph whose nodes share a typed state that persists and updates across execution.</td></tr><tr><td>Node / edge</td><td>A unit of work in the graph / the allowed transition between nodes.</td></tr><tr><td>Checkpointer</td><td>A store that persists graph state per thread so runs can pause, resume, and remember.</td></tr><tr><td>Thread ID</td><td>A unique identifier for one user/session used with a checkpointer.</td></tr><tr><td>Streaming</td><td>Yielding model output chunk by chunk as it is generated instead of waiting for the full response.</td></tr><tr><td>Batch</td><td>Sending multiple independent requests in parallel, optionally capped with <code>max_concurrency</code>.</td></tr><tr><td>Structured output</td><td>Forcing the model's response to match a schema (Pydantic, TypedDict, or dataclass).</td></tr><tr><td>Pydantic</td><td>Schema library with field validation, descriptions, and nested models.</td></tr><tr><td>TypedDict</td><td>A lightweight typed dictionary with no runtime validation.</td></tr><tr><td>Dataclass</td><td>A Python decorator-based data container with no built-in validation.</td></tr><tr><td>Document</td><td>LangChain's data structure with <code>page_content</code> plus <code>metadata</code>.</td></tr><tr><td>Chunking</td><td>Splitting documents into smaller pieces that fit the embedding/LLM context window.</td></tr><tr><td>Embedding</td><td>A numeric vector representation of text used for similarity search.</td></tr><tr><td>Vector store</td><td>A database of embeddings that supports similarity search.</td></tr><tr><td>Retriever</td><td>An interface over a vector store that returns relevant documents for a query.</td></tr><tr><td>RAG</td><td>Retrieval-augmented generation: retrieve context, augment the prompt, then generate.</td></tr><tr><td>Agentic RAG</td><td>RAG where an agent decides how and when to retrieve, rather than a fixed pipeline.</td></tr><tr><td>Vectorless RAG</td><td>RAG that navigates an LLM-generated document tree instead of doing vector similarity search.</td></tr><tr><td>JSON tree index</td><td>A hierarchical node structure (section → page range → summary) the LLM traverses.</td></tr><tr><td>Tree search</td><td>The LLM reads the tree, reasons about which nodes contain the answer, and extracts those sections.</td></tr><tr><td>MCP</td><td>A protocol that lets an app connect to external tool servers through a standard client/server interface.</td></tr><tr><td>MCP server / client</td><td>The tool provider / the connector inside the host app that speaks to servers.</td></tr><tr><td>stdio transport</td><td>MCP transport over standard input/output, useful for local testing.</td></tr><tr><td>Streamable HTTP transport</td><td>MCP transport that runs the server as an HTTP API on a URL.</td></tr><tr><td>Guardrail</td><td>A safety mechanism that controls what goes into and comes out of an agent.</td></tr><tr><td>Deterministic guardrail</td><td>Rule-based filtering (regex, keywords, allow/deny lists) with zero LLM cost but no semantics.</td></tr><tr><td>Model-based guardrail</td><td>An LLM judge that evaluates input or output for safety and compliance.</td></tr><tr><td>PII middleware</td><td>Middleware that detects personal data (email, card, IP, URL) and redacts, masks, hashes, or blocks it.</td></tr><tr><td>Human-in-the-loop middleware</td><td>Middleware that pauses before sensitive tool calls for human approve/edit/reject.</td></tr><tr><td>Before-agent hook</td><td>A custom guardrail that runs before the LLM call and can jump straight to the end when blocked.</td></tr><tr><td>After-agent hook</td><td>A custom guardrail that validates or mutates the final response before the user sees it.</td></tr><tr><td>Layered guardrails</td><td>Stacking several guardrail middlewares for defense in depth.</td></tr><tr><td>LLM-as-a-judge</td><td>Using an LLM with a grading prompt to score another model's output.</td></tr><tr><td>Correctness</td><td>Metric comparing the generated answer to the ground-truth reference answer.</td></tr><tr><td>Concision</td><td>Metric checking the answer is not excessively longer than the reference.</td></tr><tr><td>Answer relevance</td><td>Metric checking whether the answer addresses the question.</td></tr><tr><td>Groundedness</td><td>Metric checking whether the answer is supported by the retrieved documents.</td></tr><tr><td>Retrieval relevance</td><td>Metric checking whether retrieved documents are relevant to the question.</td></tr><tr><td>LangSmith dataset</td><td>A stored collection of input/reference-output examples used for experiments.</td></tr><tr><td>LangSmith experiment</td><td>One evaluation run of a target over a dataset with a set of evaluators.</td></tr><tr><td>LLM gateway</td><td>Smart middleware between an app and many LLM providers offering one unified API plus routing, fallbacks, caching, and observability.</td></tr><tr><td>Unified API</td><td>One function call that works across many providers.</td></tr><tr><td>Fallback</td><td>An ordered backup model list used when the primary model or API fails.</td></tr><tr><td>Smart routing</td><td>Choosing the most suitable model per request based on task or alias.</td></tr><tr><td>Load balancing</td><td>Distributing requests across multiple deployments or API keys.</td></tr><tr><td>Caching</td><td>Reusing the response for identical repeated queries to save latency and cost.</td></tr><tr><td>Observability</td><td>Logging every call, token, latency, and cost for debugging and monitoring.</td></tr><tr><td>LiteLLM</td><td>An open-source library/gateway that provides unified LLM calls, fallbacks, caching, routing, and cost tracking.</td></tr><tr><td>Router</td><td>A LiteLLM component that maps abstract model names to concrete deployments and a routing strategy.</td></tr><tr><td>Routing strategy</td><td>The rule for picking a deployment: simple-shuffle, least-busy, or latency-based.</td></tr><tr><td>Callback</td><td>A hook in LiteLLM that runs before the LLM call (<code>input_callback</code>) or after success (<code>success_callback</code>).</td></tr><tr><td>Prompt injection</td><td>An adversarial instruction embedded in input that tries to override the system prompt.</td></tr></tbody></table></div>
